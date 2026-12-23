@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pork OS">
-<title>Pork OS // Win-iOS Hybrid</title>
+<meta name="apple-mobile-web-app-title" content="BONE OS">
+<title>BONE OS // Win-iOS Hybrid</title>
 <style>
   :root {
-    --wallpaper: radial-gradient(circle at 18% 18%, #3b1848 0%, #0d1324 52%, #090b12 100%);
-    --panel: rgba(18, 22, 34, 0.78);
+    --wallpaper: radial-gradient(circle at 20% 18%, #222638 0%, #0d0f17 55%, #050609 100%);
+    --panel: rgba(16, 18, 26, 0.84);
     --border: rgba(255, 255, 255, 0.16);
-    --accent: #ff5ca8;
+    --accent: #38bdf8;
     --text: #f8fafc;
     --muted: #cbd5e1;
   }
@@ -24,6 +24,7 @@
     -webkit-tap-highlight-color: transparent;
     user-select: none;
   }
+  input, textarea { user-select: text; -webkit-user-select: text; }
   body {
     width: 100vw; height: 100vh; overflow: hidden;
     color: var(--text);
@@ -52,13 +53,13 @@
     border-bottom: 1px solid var(--border);
     font-size: 13px; font-weight: 700; z-index: 100;
   }
-  .top-group { display: flex; align-items: center; gap: 8px; }
+  .top-group { display: flex; align-items: center; gap: 6px; }
   .menu-btn {
     background: rgba(255,255,255,0.06); border: 1px solid transparent; color: var(--text);
     font: inherit; padding: 4px 10px; border-radius: 6px; cursor: pointer;
   }
   .menu-btn:hover, .menu-btn.active { background: rgba(255,255,255,0.16); border-color: var(--border); }
-  .pork-logo { background: var(--accent); color: #0b0e14; font-weight: 900; }
+  .bone-logo { background: var(--accent); color: #050609; font-weight: 900; }
 
   /* Hybrid Desktop Grid */
   #desktop {
@@ -75,17 +76,18 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 7px; padding: 8px; border-radius: 14px; cursor: pointer;
     position: relative;
-    background: rgba(15, 23, 42, 0.35);
+    background: rgba(15, 20, 32, 0.42);
     border: 1px solid rgba(255,255,255,0.08);
     transition: transform 0.12s ease, background 0.15s ease;
   }
   .app-tile:active { transform: scale(0.93); background: rgba(255,255,255,0.14); }
   .app-icon {
-    width: 58px; height: 58px; border-radius: 16px;
+    width: 58px; height: 58px; border-radius: 16px; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
     font-size: 30px; border: 1px solid var(--border);
-    box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.4);
   }
+  .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .app-name {
     font-size: 12px; text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,0.9);
     max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -111,31 +113,77 @@
     border: 1px solid var(--border); border-radius: 18px;
     box-shadow: 0 14px 36px rgba(0,0,0,0.55);
     z-index: 100;
+    max-width: 96vw; overflow-x: auto;
   }
   .dock-start {
     padding: 0 12px; height: 44px; border-radius: 10px;
-    border: none; background: var(--accent); color: #090b12;
-    font-weight: 900; font-size: 14px; cursor: pointer;
+    border: none; background: var(--accent); color: #050609;
+    font-weight: 900; font-size: 14px; cursor: pointer; white-space: nowrap;
   }
   .dock-btn {
-    width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--border);
+    width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--border);
     background: rgba(255,255,255,0.08); color: var(--text);
-    font-size: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-size: 21px; display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .dock-btn:active { transform: scale(0.9); }
 
+  /* Draggable OS Windows */
+  .os-win {
+    position: fixed; top: 84px; left: 40px; width: 320px; max-width: 92vw;
+    background: rgba(15, 18, 28, 0.94);
+    border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    z-index: 200; display: none; flex-direction: column; overflow: hidden;
+  }
+  .os-win.open { display: flex; }
+  .win-head {
+    padding: 8px 12px; background: rgba(255,255,255,0.08);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: grab; touch-action: none; font-size: 13px; font-weight: 700;
+  }
+  .win-close {
+    background: #ef4444; color: #fff; border: none; border-radius: 50%;
+    width: 22px; height: 22px; font-weight: bold; cursor: pointer; line-height: 1;
+  }
+  .win-body { padding: 12px; }
+  #term-out {
+    height: 170px; overflow-y: auto; background: #05070d; color: #4ade80;
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+    font-size: 12px; white-space: pre-wrap; margin-bottom: 8px;
+  }
+  #term-in {
+    width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0b0e17; color: var(--text); font-size: 13px;
+  }
+  #notes-area {
+    width: 100%; height: 190px; padding: 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: #0b0e17; color: var(--text);
+    font-size: 13px; resize: vertical;
+  }
+  #calc-disp {
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #05070d; color: var(--accent); text-align: right; font-size: 20px; margin-bottom: 8px;
+  }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .calc-btn {
+    padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.08); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+
   /* Modals */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.58);
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
     backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
     z-index: 300; padding: 20px;
   }
   .modal-bg.open { display: flex; }
   .modal {
-    width: 100%; max-width: 390px; background: #131726;
+    width: 100%; max-width: 400px; background: #131726;
     border: 1px solid var(--border); border-radius: 16px; padding: 18px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-    max-height: 88vh; overflow-y: auto;
+    max-height: 90vh; overflow-y: auto;
   }
   .modal h3 { margin-bottom: 12px; font-size: 16px; color: var(--accent); }
   .modal label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
@@ -144,6 +192,12 @@
     border: 1px solid var(--border); background: #0a0d16; color: var(--text);
     font-size: 13px;
   }
+  .icon-preview {
+    width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    font-size: 28px; background: #1e293b; margin-top: 8px;
+  }
+  .icon-preview img { width: 100%; height: 100%; object-fit: cover; }
   .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
   .preset-chip {
     padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border);
@@ -154,7 +208,7 @@
     flex: 1; min-width: 90px; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
     background: rgba(255,255,255,0.08); color: var(--text); font-weight: 700; cursor: pointer;
   }
-  .btn.primary { background: var(--accent); color: #0b0e14; border-color: transparent; }
+  .btn.primary { background: var(--accent); color: #050609; border-color: transparent; }
   .btn.danger { background: #dc2626; color: #fff; border-color: transparent; }
   .prank-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -176,12 +230,13 @@
 
 <div id="topbar">
   <div class="top-group">
-    <button class="menu-btn pork-logo" id="btn-pork">Start Pork</button>
+    <button class="menu-btn bone-logo" id="btn-bone">🦴 BONE OS</button>
     <button class="menu-btn" id="btn-edit">Edit</button>
     <button class="menu-btn" id="btn-prank">Pranks</button>
-    <button class="menu-btn" id="btn-add" style="display:none; color:#4ade80;">+ App</button>
+    <button class="menu-btn" id="btn-term-top">Terminal</button>
   </div>
   <div class="top-group">
+    <span id="batt" style="font-size:12px;color:var(--muted);"></span>
     <button class="menu-btn" id="btn-full" title="Fullscreen">⛶</button>
     <button class="menu-btn" id="btn-exit" title="Real iPad">Exit</button>
     <span id="clock">12:00</span>
@@ -191,24 +246,86 @@
 <div id="desktop"></div>
 
 <div id="dock">
-  <button class="dock-start" onclick="openSysModal()">🐷 Start</button>
+  <button class="dock-start" onclick="openSysModal()">🦴 Start</button>
   <button class="dock-btn" onclick="openUrl('https://www.google.com')" title="Web">🌐</button>
   <button class="dock-btn" onclick="openUrl('spotify://')" title="Spotify">🎧</button>
-  <button class="dock-btn" onclick="openUrl('mobilenotes://')" title="Notes">📝</button>
+  <button class="dock-btn" onclick="openWin('win-notes')" title="Quick Notes">📝</button>
+  <button class="dock-btn" onclick="openWin('win-calc')" title="Calculator">🧮</button>
+  <button class="dock-btn" onclick="openWin('win-term')" title="Bone Terminal">💻</button>
   <button class="dock-btn" onclick="openUrl('shortcuts://')" title="Shortcuts">⚡</button>
   <button class="dock-btn" onclick="togglePrankModal()" title="Prank Menu">😈</button>
 </div>
 
-<!-- Add/Edit App Modal -->
+<!-- Draggable Terminal Window -->
+<div class="os-win" id="win-term" style="top:80px;left:28px;">
+  <div class="win-head" data-drag="win-term">
+    <span>💀 Bone Terminal</span>
+    <button class="win-close" onclick="closeWin('win-term')">×</button>
+  </div>
+  <div class="win-body">
+    <div id="term-out">BONE OS v2.0 — type "help" for commands.</div>
+    <input id="term-in" placeholder="Type command & press Enter..." autocomplete="off">
+  </div>
+</div>
+
+<!-- Draggable Quick Notes Window -->
+<div class="os-win" id="win-notes" style="top:110px;left:70px;">
+  <div class="win-head" data-drag="win-notes">
+    <span>📝 Quick Notes (Auto-Saved)</span>
+    <button class="win-close" onclick="closeWin('win-notes')">×</button>
+  </div>
+  <div class="win-body">
+    <textarea id="notes-area" placeholder="Write anything... saved automatically inside BONE OS."></textarea>
+  </div>
+</div>
+
+<!-- Draggable Calculator Window -->
+<div class="os-win" id="win-calc" style="top:130px;left:120px;width:250px;">
+  <div class="win-head" data-drag="win-calc">
+    <span>🧮 Bone Calc</span>
+    <button class="win-close" onclick="closeWin('win-calc')">×</button>
+  </div>
+  <div class="win-body">
+    <input id="calc-disp" readonly value="0">
+    <div class="calc-grid">
+      <button class="calc-btn" onclick="calcKey('7')">7</button>
+      <button class="calc-btn" onclick="calcKey('8')">8</button>
+      <button class="calc-btn" onclick="calcKey('9')">9</button>
+      <button class="calc-btn" onclick="calcKey('/')">÷</button>
+      <button class="calc-btn" onclick="calcKey('4')">4</button>
+      <button class="calc-btn" onclick="calcKey('5')">5</button>
+      <button class="calc-btn" onclick="calcKey('6')">6</button>
+      <button class="calc-btn" onclick="calcKey('*')">×</button>
+      <button class="calc-btn" onclick="calcKey('1')">1</button>
+      <button class="calc-btn" onclick="calcKey('2')">2</button>
+      <button class="calc-btn" onclick="calcKey('3')">3</button>
+      <button class="calc-btn" onclick="calcKey('-')">−</button>
+      <button class="calc-btn" onclick="calcKey('C')">C</button>
+      <button class="calc-btn" onclick="calcKey('0')">0</button>
+      <button class="calc-btn" onclick="calcKey('=')">=</button>
+      <button class="calc-btn" onclick="calcKey('+')">+</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit App Modal (Supports Custom Picture) -->
 <div class="modal-bg" id="app-modal">
   <div class="modal">
     <h3 id="modal-title">Add App</h3>
     <label>Name</label>
     <input id="inp-name" placeholder="e.g. Spotify">
-    <label>Icon (Emoji)</label>
-    <input id="inp-icon" placeholder="🎧" maxlength="4">
     <label>App URL / Scheme</label>
     <input id="inp-url" placeholder="spotify:// or https://...">
+    <label>Emoji Icon (if no custom picture)</label>
+    <input id="inp-icon" placeholder="💀" maxlength="4">
+    <label>Custom Icon Picture (Upload from iPad)</label>
+    <input id="inp-icon-file" type="file" accept="image/*">
+    <label>Or Custom Icon Image URL</label>
+    <input id="inp-icon-url" placeholder="https://...png or jpg">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="icon-preview" id="icon-preview">💀</div>
+      <button class="btn" type="button" onclick="clearCustomIcon()" style="flex:0 0 auto;padding:8px 12px;">Clear Picture</button>
+    </div>
     <label>Tile Color</label>
     <input id="inp-color" type="color" value="#1e293b">
     <div class="modal-actions">
@@ -224,7 +341,7 @@
   <div class="modal">
     <h3>😈 Prank Menu</h3>
     <div class="prank-grid">
-      <button class="btn" onclick="runPrank('bsod')">Pork Panic (BSOD)</button>
+      <button class="btn" onclick="runPrank('bsod')">Bone Panic (BSOD)</button>
       <button class="btn" onclick="runPrank('update')">Fake OS Update</button>
       <button class="btn" onclick="runPrank('matrix')">Matrix Flood</button>
       <button class="btn" onclick="runPrank('spin')">Spin Desktop</button>
@@ -237,13 +354,17 @@
   </div>
 </div>
 
-<!-- Pork Control & Wallpaper Modal -->
+<!-- Settings / Bone Control Modal (Add App lives right here) -->
 <div class="modal-bg" id="sys-modal">
   <div class="modal">
-    <h3>🐷 Pork Control & Wallpaper</h3>
+    <h3>🦴 BONE OS Settings</h3>
+    <div class="modal-actions" style="margin-top:0;margin-bottom:10px;">
+      <button class="btn primary" onclick="closeModals(); openAppModal(-1);">+ Add App</button>
+      <button class="btn" onclick="toggleEdit(); closeModals();">Edit Tiles</button>
+    </div>
     <label>Wallpaper Presets</label>
     <div class="preset-row">
-      <button class="preset-chip" onclick="setWallpaperPreset('neon')">Neon Pork</button>
+      <button class="preset-chip" onclick="setWallpaperPreset('crypt')">Dark Crypt</button>
       <button class="preset-chip" onclick="setWallpaperPreset('xp')">Bliss Dark</button>
       <button class="preset-chip" onclick="setWallpaperPreset('aurora')">Aero Mesh</button>
     </div>
@@ -252,12 +373,12 @@
     <label>Or Wallpaper Image URL</label>
     <input id="inp-wall-url" placeholder="https://...png or jpg">
     <label>Accent Color</label>
-    <input id="inp-accent" type="color" value="#ff5ca8">
+    <input id="inp-accent" type="color" value="#38bdf8">
     <div class="modal-actions">
-      <button class="btn" onclick="toggleEdit(); closeModals();">Edit Tiles</button>
+      <button class="btn" onclick="openWin('win-term'); closeModals();">Terminal</button>
       <button class="btn" onclick="requestFull(); closeModals();">Fullscreen</button>
       <button class="btn danger" onclick="resetDefaults()">Reset Apps</button>
-      <button class="btn primary" onclick="closeModals()">Done</button>
+      <button class="btn" onclick="closeModals()">Done</button>
     </div>
   </div>
 </div>
@@ -267,31 +388,34 @@
 
 <script>
 const WALLPAPERS = {
-  neon: "radial-gradient(circle at 18% 18%, #3b1848 0%, #0d1324 52%, #090b12 100%)",
+  crypt: "radial-gradient(circle at 20% 18%, #222638 0%, #0d0f17 55%, #050609 100%)",
   xp: "linear-gradient(160deg, #0b3b8c 0%, #1677b8 48%, #14532d 100%)",
   aurora: "radial-gradient(circle at 80% 15%, #0ea5e9 0%, #312e81 45%, #0f172a 100%)"
 };
 
 const DEFAULT_APPS = [
-  { name: "Notes", icon: "📝", url: "mobilenotes://", color: "#423a1c" },
-  { name: "Photos", icon: "🖼️", url: "photos-redirect://", color: "#1d3545" },
-  { name: "Calendar", icon: "📅", url: "calshow://", color: "#3d1e26" },
-  { name: "Mail", icon: "✉️", url: "message://", color: "#1a2f4a" },
-  { name: "Maps", icon: "🗺️", url: "maps://", color: "#1e3b2e" },
-  { name: "Spotify", icon: "🎧", url: "spotify://", color: "#16422b" },
-  { name: "YouTube", icon: "▶️", url: "youtube://", color: "#451a1a" },
-  { name: "Shortcuts", icon: "⚡", url: "shortcuts://", color: "#2b2042" },
-  { name: "Files", icon: "📁", url: "shareddocuments://", color: "#1d2f45" },
-  { name: "Settings", icon: "⚙️", url: "prefs:", color: "#272a36" }
+  { name: "Notes", icon: "📝", img: "", url: "mobilenotes://", color: "#423a1c" },
+  { name: "Photos", icon: "🖼️", img: "", url: "photos-redirect://", color: "#1d3545" },
+  { name: "Calendar", icon: "📅", img: "", url: "calshow://", color: "#3d1e26" },
+  { name: "Mail", icon: "✉️", img: "", url: "message://", color: "#1a2f4a" },
+  { name: "Maps", icon: "🗺️", img: "", url: "maps://", color: "#1e3b2e" },
+  { name: "Spotify", icon: "🎧", img: "", url: "spotify://", color: "#16422b" },
+  { name: "YouTube", icon: "▶️", img: "", url: "youtube://", color: "#451a1a" },
+  { name: "Shortcuts", icon: "⚡", img: "", url: "shortcuts://", color: "#2b2042" },
+  { name: "Files", icon: "📁", img: "", url: "shareddocuments://", color: "#1d2f45" },
+  { name: "Settings", icon: "⚙️", img: "", url: "prefs:", color: "#272a36" }
 ];
 
-let apps = JSON.parse(localStorage.getItem('pork_apps')) || DEFAULT_APPS;
+let apps = JSON.parse(localStorage.getItem('bone_apps')) || DEFAULT_APPS;
 let editing = false;
 let editIndex = -1;
+let pendingImg = "";
 let matrixTimer = null;
+let zTop = 210;
 
 function save() {
-  localStorage.setItem('pork_apps', JSON.stringify(apps));
+  try { localStorage.setItem('bone_apps', JSON.stringify(apps)); }
+  catch (_) { alert('Storage full! Try using a smaller icon image or an image URL.'); }
 }
 
 function render() {
@@ -300,9 +424,12 @@ function render() {
   apps.forEach((app, i) => {
     const el = document.createElement('div');
     el.className = 'app-tile';
+    const iconHtml = app.img
+      ? `<img src="${app.img}" alt="${app.name}">`
+      : (app.icon || '📦');
     el.innerHTML = `
       <div class="edit-badge">✎</div>
-      <div class="app-icon" style="background:${app.color || '#1e293b'}">${app.icon || '📦'}</div>
+      <div class="app-icon" style="background:${app.color || '#1e293b'}">${iconHtml}</div>
       <div class="app-name">${app.name}</div>
     `;
     el.onclick = () => {
@@ -322,11 +449,19 @@ function openSysModal() {
   document.getElementById('sys-modal').classList.add('open');
 }
 
-function applyWallpaper(cssValue) {
-  document.documentElement.style.setProperty('--wallpaper', cssValue);
-  try { localStorage.setItem('pork_wall', cssValue); } catch (_) {}
+function openWin(id) {
+  const w = document.getElementById(id);
+  w.classList.add('open');
+  w.style.zIndex = ++zTop;
+}
+function closeWin(id) {
+  document.getElementById(id).classList.remove('open');
 }
 
+function applyWallpaper(cssValue) {
+  document.documentElement.style.setProperty('--wallpaper', cssValue);
+  try { localStorage.setItem('bone_wall', cssValue); } catch (_) {}
+}
 function setWallpaperPreset(name) {
   if (WALLPAPERS[name]) applyWallpaper(WALLPAPERS[name]);
 }
@@ -335,7 +470,18 @@ function toggleEdit() {
   editing = !editing;
   document.body.classList.toggle('editing', editing);
   document.getElementById('btn-edit').classList.toggle('active', editing);
-  document.getElementById('btn-add').style.display = editing ? 'inline-block' : 'none';
+}
+
+function updateIconPreview() {
+  const prev = document.getElementById('icon-preview');
+  const emoji = document.getElementById('inp-icon').value.trim() || '💀';
+  prev.innerHTML = pendingImg ? `<img src="${pendingImg}" alt="preview">` : emoji;
+}
+function clearCustomIcon() {
+  pendingImg = "";
+  document.getElementById('inp-icon-url').value = "";
+  document.getElementById('inp-icon-file').value = "";
+  updateIconPreview();
 }
 
 function openAppModal(index = -1) {
@@ -343,17 +489,35 @@ function openAppModal(index = -1) {
   const isNew = index === -1;
   document.getElementById('modal-title').textContent = isNew ? 'Add App' : 'Edit App';
   document.getElementById('inp-name').value = isNew ? '' : apps[index].name;
-  document.getElementById('inp-icon').value = isNew ? '🐷' : apps[index].icon;
+  document.getElementById('inp-icon').value = isNew ? '💀' : (apps[index].icon || '💀');
   document.getElementById('inp-url').value = isNew ? '' : apps[index].url;
   document.getElementById('inp-color').value = isNew ? '#1e293b' : (apps[index].color || '#1e293b');
+  pendingImg = isNew ? "" : (apps[index].img || "");
+  document.getElementById('inp-icon-url').value = (pendingImg && !pendingImg.startsWith('data:')) ? pendingImg : '';
+  document.getElementById('inp-icon-file').value = '';
+  updateIconPreview();
   document.getElementById('btn-del').style.display = isNew ? 'none' : 'inline-block';
   document.getElementById('app-modal').classList.add('open');
 }
+
+document.getElementById('inp-icon').oninput = updateIconPreview;
+document.getElementById('inp-icon-url').onchange = (e) => {
+  const u = e.target.value.trim();
+  if (u) { pendingImg = u; updateIconPreview(); }
+};
+document.getElementById('inp-icon-file').onchange = (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { pendingImg = r.result; updateIconPreview(); };
+  r.readAsDataURL(f);
+};
 
 document.getElementById('btn-save').onclick = () => {
   const data = {
     name: document.getElementById('inp-name').value.trim() || 'App',
     icon: document.getElementById('inp-icon').value.trim() || '📦',
+    img: pendingImg,
     url: document.getElementById('inp-url').value.trim(),
     color: document.getElementById('inp-color').value
   };
@@ -372,7 +536,6 @@ document.getElementById('btn-del').onclick = () => {
 function closeModals() {
   document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
 }
-
 function togglePrankModal() {
   document.getElementById('prank-modal').classList.add('open');
 }
@@ -385,6 +548,69 @@ function requestFull() {
   }
 }
 
+/* Terminal Commands */
+const termOut = document.getElementById('term-out');
+const termIn = document.getElementById('term-in');
+termIn.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const cmd = termIn.value.trim().toLowerCase();
+  termIn.value = '';
+  let res = '';
+  if (cmd === 'help') res = 'Commands: help, whoami, date, roll, skull, matrix, prank, clear, exit';
+  else if (cmd === 'whoami') res = 'root@bone-os (iPad Hybrid Mode)';
+  else if (cmd === 'date') res = new Date().toString();
+  else if (cmd === 'roll') res = '🎲 You rolled: ' + (1 + Math.floor(Math.random() * 6));
+  else if (cmd === 'skull') res = '  _____\n /     \\\n| () () |\n \\  ^  /\n  |||||\n  BONE OS';
+  else if (cmd === 'matrix') { runPrank('matrix'); res = 'Launching matrix...'; }
+  else if (cmd === 'prank') { togglePrankModal(); res = 'Opened Prank Menu.'; }
+  else if (cmd === 'clear') { termOut.textContent = ''; return; }
+  else if (cmd === 'exit') { closeWin('win-term'); return; }
+  else if (cmd) res = `Unknown command: "${cmd}" (try "help")`;
+  termOut.textContent += `\n> ${cmd}\n${res}`;
+  termOut.scrollTop = termOut.scrollHeight;
+});
+
+/* Calculator */
+let calcExpr = "";
+function calcKey(k) {
+  const disp = document.getElementById('calc-disp');
+  if (k === 'C') { calcExpr = ""; disp.value = "0"; return; }
+  if (k === '=') {
+    try { calcExpr = String(Function('"use strict";return (' + calcExpr + ')')()); disp.value = calcExpr; }
+    catch (_) { disp.value = "ERR"; calcExpr = ""; }
+    return;
+  }
+  calcExpr += k;
+  disp.value = calcExpr;
+}
+
+/* Quick Notes Auto-Save */
+const notesArea = document.getElementById('notes-area');
+notesArea.value = localStorage.getItem('bone_notes') || '';
+notesArea.oninput = () => localStorage.setItem('bone_notes', notesArea.value);
+
+/* Draggable Windows */
+document.querySelectorAll('[data-drag]').forEach(handle => {
+  const win = document.getElementById(handle.dataset.drag);
+  let ox = 0, oy = 0, dragging = false;
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.target.classList.contains('win-close')) return;
+    dragging = true;
+    win.style.zIndex = ++zTop;
+    const rect = win.getBoundingClientRect();
+    ox = e.clientX - rect.left;
+    oy = e.clientY - rect.top;
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    win.style.left = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox)) + 'px';
+    win.style.top = Math.max(38, Math.min(window.innerHeight - 60, e.clientY - oy)) + 'px';
+  });
+  handle.addEventListener('pointerup', () => { dragging = false; });
+});
+
+/* Pranks */
 function runPrank(type) {
   closeModals();
   clearPranks();
@@ -395,15 +621,15 @@ function runPrank(type) {
   if (type === 'bsod') {
     ov.classList.add('bsod');
     ov.innerHTML = `<h1 style="font-size:48px;margin-bottom:14px;">:(</h1>
-      <h2>PORK_KERNEL_PANIC</h2>
-      <p style="margin-top:12px;max-width:420px;">Your iPad ran into a ham-related error and needs to snack. Error code: BACON_OVERFLOW_0x99</p>
+      <h2>BONE_KERNEL_PANIC</h2>
+      <p style="margin-top:12px;max-width:420px;">Your iPad ran out of calcium and needs a reboot. Error code: CALCIUM_LOW_0xB0NE</p>
       <small style="margin-top:24px;opacity:0.75;">(Tap anywhere to recover)</small>`;
   } else if (type === 'update') {
     ov.classList.add('updater');
-    ov.innerHTML = `<div style="font-size:48px;margin-bottom:12px;">🐷</div>
-      <h3>Updating Pork OS to 9.9.9...</h3>
+    ov.innerHTML = `<div style="font-size:48px;margin-bottom:12px;">💀</div>
+      <h3>Updating BONE OS to 9.9.9...</h3>
       <div class="prog-bar"><div class="prog-fill" id="pf"></div></div>
-      <p id="pt" style="margin-top:10px;color:#cbd5e1;">Preparing bacon... 12%</p>
+      <p id="pt" style="margin-top:10px;color:#cbd5e1;">Polishing bones... 12%</p>
       <small style="margin-top:20px;opacity:0.6;">(Tap anywhere to cancel)</small>`;
     let p = 12;
     matrixTimer = setInterval(() => {
@@ -437,16 +663,16 @@ function resetDefaults() {
 }
 
 document.getElementById('btn-edit').onclick = toggleEdit;
-document.getElementById('btn-add').onclick = () => openAppModal(-1);
 document.getElementById('btn-prank').onclick = togglePrankModal;
+document.getElementById('btn-term-top').onclick = () => openWin('win-term');
 document.getElementById('btn-full').onclick = requestFull;
-document.getElementById('btn-pork').onclick = openSysModal;
+document.getElementById('btn-bone').onclick = openSysModal;
 document.getElementById('btn-exit').onclick = () => {
   alert('Swipe up from the bottom edge of your iPad to return to your real Home Screen.');
 };
 document.getElementById('inp-accent').oninput = (e) => {
   document.documentElement.style.setProperty('--accent', e.target.value);
-  localStorage.setItem('pork_accent', e.target.value);
+  localStorage.setItem('bone_accent', e.target.value);
 };
 document.getElementById('inp-wall-url').onchange = (e) => {
   const u = e.target.value.trim();
@@ -460,13 +686,20 @@ document.getElementById('inp-wall-file').onchange = (e) => {
   r.readAsDataURL(f);
 };
 
-const savedAccent = localStorage.getItem('pork_accent');
+const savedAccent = localStorage.getItem('bone_accent');
 if (savedAccent) {
   document.documentElement.style.setProperty('--accent', savedAccent);
   document.getElementById('inp-accent').value = savedAccent;
 }
-const savedWall = localStorage.getItem('pork_wall');
+const savedWall = localStorage.getItem('bone_wall');
 if (savedWall) applyWallpaper(savedWall);
+
+if (navigator.getBattery) {
+  navigator.getBattery().then(b => {
+    const show = () => { document.getElementById('batt').textContent = `🔋${Math.round(b.level * 100)}%`; };
+    show(); b.addEventListener('levelchange', show);
+  }).catch(() => {});
+}
 
 function updateClock() {
   const now = new Date();
