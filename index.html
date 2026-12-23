@@ -224,6 +224,48 @@
   .matrix { background: #000; color: #00ff66; overflow: hidden; }
   .prog-bar { width: 260px; height: 10px; background: #222; border-radius: 99px; margin-top: 18px; overflow: hidden; }
   .prog-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.4s ease; }
+
+  /* 0/0 Black Hole & Stickman Portal Gag */
+  #blackhole-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 450; opacity: 0;
+    background: radial-gradient(circle at center, #000 0%, #000 12%, #6d28d9 22%, transparent 62%);
+    transition: opacity 0.6s ease;
+  }
+  #blackhole-layer.active {
+    opacity: 1;
+    animation: bhPulse 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes bhPulse {
+    from { transform: scale(0.92) rotate(0deg); }
+    to { transform: scale(1.12) rotate(360deg); }
+  }
+  .swallowed {
+    transform-origin: center;
+    transition: transform 5.5s cubic-bezier(0.55, 0.05, 0.85, 0.35), opacity 5.5s ease;
+    transform: scale(0.02) rotate(720deg);
+    opacity: 0.05;
+  }
+  #stickman-portal {
+    position: fixed; inset: 0; z-index: 480; display: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    pointer-events: none;
+    background: radial-gradient(circle at center, rgba(239, 68, 68, 0.25), rgba(0, 0, 0, 0.72));
+  }
+  #stickman-portal.open { display: flex; }
+  #stickman-fig {
+    font-size: 96px;
+    animation: stickScream 0.14s infinite alternate;
+    text-shadow: 0 0 24px #ef4444;
+  }
+  @keyframes stickScream {
+    from { transform: translate(-5px, -3px) rotate(-6deg) scale(1); }
+    to { transform: translate(5px, 3px) rotate(6deg) scale(1.12); }
+  }
+  #stickman-banner {
+    padding: 8px 16px; border-radius: 12px;
+    background: rgba(15, 18, 28, 0.92); border: 2px solid #f87171;
+    font-size: 16px; font-weight: 900; text-align: center;
+  }
 </style>
 </head>
 <body>
@@ -386,6 +428,13 @@
 <!-- Fullscreen Prank Overlay -->
 <div id="prank-overlay" onclick="clearPranks()"></div>
 
+<!-- Black Hole & Stickman Portal Gag Layers -->
+<div id="blackhole-layer"></div>
+<div id="stickman-portal">
+  <div id="stickman-fig">🕺</div>
+  <div id="stickman-banner">AAAAAH! FEED ME COCOA OR SUMMON A BLANKET!</div>
+</div>
+
 <script>
 const WALLPAPERS = {
   crypt: "radial-gradient(circle at 20% 18%, #222638 0%, #0d0f17 55%, #050609 100%)",
@@ -412,6 +461,13 @@ let editIndex = -1;
 let pendingImg = "";
 let matrixTimer = null;
 let zTop = 210;
+
+let stickActive = false;
+let stickCalm = false;
+let stickBow = false;
+let bhTimer = null;
+let tantrumTimer = null;
+let tantrumStep = 0;
 
 function save() {
   try { localStorage.setItem('bone_apps', JSON.stringify(apps)); }
@@ -548,6 +604,82 @@ function requestFull() {
   }
 }
 
+/* 0/0 Black Hole & Stickman Portal Gag */
+function triggerZeroZeroBlackHole() {
+  if (stickActive) return;
+  stickActive = true;
+  stickCalm = false;
+  tantrumStep = 0;
+
+  const bh = document.getElementById('blackhole-layer');
+  const desk = document.getElementById('desktop');
+  const dock = document.getElementById('dock');
+  bh.classList.add('active');
+  desk.classList.add('swallowed');
+  dock.classList.add('swallowed');
+
+  bhTimer = setTimeout(() => {
+    bh.classList.remove('active');
+    desk.classList.remove('swallowed');
+    dock.classList.remove('swallowed');
+
+    const portal = document.getElementById('stickman-portal');
+    const fig = document.getElementById('stickman-fig');
+    const banner = document.getElementById('stickman-banner');
+    portal.classList.add('open');
+    fig.style.animation = '';
+    fig.textContent = '🕺';
+    banner.textContent = 'PORTAL OPENED! Type "cocoa" or "blanket" in Bone Terminal!';
+
+    openWin('win-term');
+    startStickTantrum();
+  }, 5500);
+}
+
+function startStickTantrum() {
+  clearInterval(tantrumTimer);
+  const pranks = ['spin', 'glitch', 'matrix', 'bsod'];
+  const colors = ['#ff5ca8', '#38bdf8', '#facc15', '#4ade80', '#fb923c'];
+
+  tantrumTimer = setInterval(() => {
+    if (!stickActive || stickCalm) return;
+    tantrumStep++;
+
+    for (let i = apps.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [apps[i], apps[j]] = [apps[j], apps[i]];
+    }
+    save();
+    render();
+
+    const nextColor = colors[tantrumStep % colors.length];
+    document.documentElement.style.setProperty('--accent', nextColor);
+
+    if (tantrumStep % 2 === 0) {
+      togglePrankModal();
+      setTimeout(() => {
+        if (stickActive && !stickCalm) {
+          runPrank(pranks[tantrumStep % pranks.length]);
+          setTimeout(clearPranks, 1800);
+        }
+      }, 900);
+    }
+  }, 4500);
+}
+
+function calmStickman(method) {
+  stickCalm = true;
+  clearInterval(tantrumTimer);
+  clearPranks();
+  const fig = document.getElementById('stickman-fig');
+  const banner = document.getElementById('stickman-banner');
+  fig.style.animation = 'none';
+  fig.textContent = method === 'cocoa' ? '☕' : '🛋️';
+  banner.textContent = method === 'cocoa'
+    ? 'Mmm hot cocoa... Stickman is calm.'
+    : 'Cozy blanket acquired... Stickman is napping.';
+}
+
 /* Terminal Commands */
 const termOut = document.getElementById('term-out');
 const termIn = document.getElementById('term-in');
@@ -556,8 +688,18 @@ termIn.addEventListener('keydown', (e) => {
   const cmd = termIn.value.trim().toLowerCase();
   termIn.value = '';
   let res = '';
-  if (cmd === 'help') res = 'Commands: help, whoami, date, roll, skull, matrix, prank, clear, exit';
-  else if (cmd === 'whoami') res = 'root@bone-os (iPad Hybrid Mode)';
+  if (cmd === 'help') res = 'Commands: help, whoami, date, roll, skull, matrix, prank, bow, blanket, cocoa, clear, exit';
+  else if (cmd === 'bow') {
+    stickBow = true;
+    res = '🏹 Bow summoned! Aiming at the Stickman...';
+    if (stickActive) document.getElementById('stickman-banner').textContent = 'WHOA, PUT THE BOW DOWN! (or type cocoa/blanket)';
+  } else if (cmd === 'blanket') {
+    calmStickman('blanket');
+    res = 'Blanket summoned. Tantrum stopped.';
+  } else if (cmd === 'cocoa') {
+    calmStickman('cocoa');
+    res = 'Hot chocolate served. Tantrum stopped.';
+  } else if (cmd === 'whoami') res = 'root@bone-os (iPad Hybrid Mode)';
   else if (cmd === 'date') res = new Date().toString();
   else if (cmd === 'roll') res = '🎲 You rolled: ' + (1 + Math.floor(Math.random() * 6));
   else if (cmd === 'skull') res = '  _____\n /     \\\n| () () |\n \\  ^  /\n  |||||\n  BONE OS';
@@ -576,8 +718,26 @@ function calcKey(k) {
   const disp = document.getElementById('calc-disp');
   if (k === 'C') { calcExpr = ""; disp.value = "0"; return; }
   if (k === '=') {
-    try { calcExpr = String(Function('"use strict";return (' + calcExpr + ')')()); disp.value = calcExpr; }
-    catch (_) { disp.value = "ERR"; calcExpr = ""; }
+    if (calcExpr.replace(/\s+/g, '') === '0/0') {
+      disp.value = 'VOID';
+      calcExpr = '';
+      triggerZeroZeroBlackHole();
+      return;
+    }
+    try {
+      const result = Function('"use strict";return (' + calcExpr + ')')();
+      if (Number.isNaN(result)) {
+        disp.value = 'VOID';
+        calcExpr = '';
+        triggerZeroZeroBlackHole();
+        return;
+      }
+      calcExpr = String(result);
+      disp.value = calcExpr;
+    } catch (_) {
+      disp.value = "ERR";
+      calcExpr = "";
+    }
     return;
   }
   calcExpr += k;
